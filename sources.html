@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fig 오류 검증 — 출처 목록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1815;
+    --ink-soft: #4a463f;
+    --ink-faint: #8a847a;
+    --paper: #f4f1ea;
+    --paper-card: #fbf9f4;
+    --rule: #d8d2c5;
+    --accent: #8b2e2e;       /* critical / 치명적 */
+    --accent-mid: #9a6b1f;   /* 중대 */
+    --accent-low: #4a6b52;   /* minor */
+    --link: #2d4a6b;
+    --shadow: rgba(40,35,28,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(40,35,28,0.025) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: 'IBM Plex Sans KR', 'Newsreader', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 5vw, 2rem);
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+
+  /* ---- Masthead ---- */
+  .masthead {
+    border-top: 3px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding: 1.4rem 0 1.1rem;
+    margin-bottom: 2.5rem;
+  }
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.7rem;
+  }
+  h1 {
+    font-family: 'Newsreader', serif;
+    font-weight: 600;
+    font-size: clamp(1.9rem, 5vw, 2.9rem);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    color: var(--ink-soft);
+    margin-top: 0.6rem;
+  }
+  .meta-row {
+    margin-top: 1.1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+
+  /* ---- Legend ---- */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    padding: 1rem 1.2rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    margin-bottom: 2.8rem;
+    font-size: 0.82rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.5rem; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot.crit { background: var(--accent); }
+  .dot.mid  { background: var(--accent-mid); }
+  .dot.low  { background: var(--accent-low); }
+  .dot.ok   { background: var(--ink-faint); }
+
+  /* ---- Section (figure group) ---- */
+  .group { margin-bottom: 3rem; }
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    padding-bottom: 0.7rem;
+    margin-bottom: 1.3rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .fig-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    color: #fff;
+    flex-shrink: 0;
+    align-self: center;
+  }
+  .fig-num.crit { background: var(--accent); }
+  .fig-num.mid  { background: var(--accent-mid); }
+  .fig-num.low  { background: var(--accent-low); }
+  .fig-num.ok   { background: var(--ink-faint); }
+  .group-title {
+    font-family: 'Newsreader', serif;
+    font-weight: 600;
+    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    line-height: 1.15;
+  }
+  .group-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-left: auto;
+    align-self: center;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  /* ---- Reference entry ---- */
+  ol.refs { list-style: none; counter-reset: ref; }
+  .ref {
+    counter-increment: ref;
+    position: relative;
+    padding: 0.95rem 0 0.95rem 2.6rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .ref:last-child { border-bottom: none; }
+  .ref::before {
+    content: counter(ref);
+    position: absolute;
+    left: 0;
+    top: 0.95rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--ink-faint);
+    width: 2rem;
+    text-align: right;
+    padding-top: 0.15rem;
+  }
+  .ref-title {
+    font-weight: 600;
+    font-size: 0.96rem;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .ref-cite {
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    margin-top: 0.15rem;
+  }
+  .ref-note {
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    margin-top: 0.35rem;
+    line-height: 1.5;
+  }
+  .ref-note b { color: var(--accent); font-weight: 600; }
+  .ref a {
+    display: inline-block;
+    margin-top: 0.4rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--link);
+    text-decoration: none;
+    word-break: break-all;
+    border-bottom: 1px dotted var(--link);
+    transition: opacity 0.15s;
+  }
+  .ref a:hover { opacity: 0.6; }
+
+  /* ---- Footer ---- */
+  .foot {
+    margin-top: 3.5rem;
+    padding-top: 1.3rem;
+    border-top: 3px solid var(--ink);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+    line-height: 1.7;
+  }
+  .foot strong { color: var(--ink-soft); }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .ref a { color: #333; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="kicker">Reference List · 출처 정리</div>
+    <h1>Fig 오류 검증 출처 목록</h1>
+    <p class="subtitle">분자세포생물학 실험 12주차 — Mouse Handling &amp; Target Organ Dissection Training</p>
+    <div class="meta-row">
+      <span>Figure-by-Figure Verification</span>
+      <span>Grouped by Figure</span>
+      <span>2026</span>
+    </div>
+  </header>
+
+  <div class="legend">
+    <div class="legend-item"><span class="dot crit"></span>치명적 오류 (致命的)</div>
+    <div class="legend-item"><span class="dot mid"></span>중대 오류 (重大)</div>
+    <div class="legend-item"><span class="dot low"></span>minor 오류</div>
+    <div class="legend-item"><span class="dot ok"></span>오류 없음 / 본문 검증</div>
+  </div>
+
+  <!-- ============ FIGURE 6 ============ -->
+  <section class="group">
+    <div class="group-head">
+      <span class="fig-num crit">FIG 6</span>
+      <span class="group-title">마우스 장기 적출 및 후처리 순서</span>
+      <span class="group-tag">치명적 · 4건</span>
+    </div>
+    <ol class="refs">
+      <li class="ref">
+        <div class="ref-title">Sterile Tissue Harvest in Rodents</div>
+        <div class="ref-cite">JoVE Science Education Database, Lab Animal Research.</div>
+        <div class="ref-note">표준 적출 순서의 근거. 복강은 <b>비장 먼저, 장(intestinal tract) 맨 마지막</b>. 학생 그림의 "Liver→Lung→Spleen→Gut→Kidney" 순서가 정반대임을 입증.</div>
+        <a href="https://www.jove.com/v/10298/sterile-tissue-harvest-in-rodents" target="_blank" rel="noopener">jove.com/v/10298/sterile-tissue-harvest-in-rodents</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">A simplified necropsy technique for mice: making the most of unscheduled deaths</div>
+        <div class="ref-cite">Scudamore CL, Busk N, Vowell K. <i>Laboratory Animals</i>. 2014.</div>
+        <div class="ref-note">소장은 사후 <b>10분 이내 가장 빠르게 autolysis 진행</b>, 장·신장이 가장 먼저 영향받음 → 장을 맨 마지막에 적출해야 하는 근거.</div>
+        <a href="https://journals.sagepub.com/doi/full/10.1177/0023677214536555" target="_blank" rel="noopener">journals.sagepub.com/doi/full/10.1177/0023677214536555</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Intestinal Preparation Techniques for Histological Analysis in the Mouse</div>
+        <div class="ref-cite">Williams JM, Duckworth CA, Vowell K, Burkitt MD, Pritchard DM. <i>Current Protocols in Mouse Biology</i>.</div>
+        <div class="ref-note">근위 소장의 빠른 autolysis, 세균·소화효소·내용물로 인한 오염 위험 — 장 적출을 마지막에 두는 원칙 근거.</div>
+        <a href="https://livrepository.liverpool.ac.uk/3001496/1/Intestinal%20Preparation%20Techniques%20for%20Histological%20Analysis%20in%20the%20Mouse%20Changes%20Accepted%20and%20Figures%20merged.pdf" target="_blank" rel="noopener">livrepository.liverpool.ac.uk/3001496/</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Spleen Harvest Protocol (Ainslie Lab)</div>
+        <div class="ref-cite">University of North Carolina (UNC), Ainslie Lab.</div>
+        <div class="ref-note">비장은 무균적으로 가장 먼저 적출, 전 과정 on ice 유지 — 본 실험 핵심 타깃인 splenocyte 분리를 위한 우선 적출 근거.</div>
+        <a href="https://ainslielab.web.unc.edu/wp-content/uploads/sites/12416/2024/01/Spleen-Harvest-Protocol.pdf" target="_blank" rel="noopener">ainslielab.web.unc.edu/.../Spleen-Harvest-Protocol.pdf</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Difference in Thickness Between Right Ventricle and Left Ventricle</div>
+        <div class="ref-cite">Thounaojam et al. <i>International Journal of Anatomy and Research</i>. 2021;9(4):8116–8119. (citing Gray's Anatomy 41st ed.)</div>
+        <div class="ref-note">좌심실 벽(8–12mm)이 우심실(3–5mm)의 약 3배 → <b>Cardiac puncture는 좌심실 apex가 정답</b>. 학생 그림의 "우심실 채혈" 오류 근거.</div>
+        <a href="https://www.ijmhr.org/ijar.9.4/IJAR.2021.165.pdf" target="_blank" rel="noopener">ijmhr.org/ijar.9.4/IJAR.2021.165.pdf</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Perfusion of Mouse — Bridges Lab Protocols</div>
+        <div class="ref-cite">University of Michigan, Bridges Lab.</div>
+        <div class="ref-note">관류 프로토콜 참조. 다수 표준 SOP는 <b>우심방(right atrium) 절개</b>를 지정 (학생 그림의 "우심실 절개"는 오류). 단 이 자료는 예외적으로 RV를 언급해 caveat로 기재.</div>
+        <a href="https://bridgeslab.sph.umich.edu/protocols/index.php/Perfusion_of_Mouse" target="_blank" rel="noopener">bridgeslab.sph.umich.edu/protocols/.../Perfusion_of_Mouse</a>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ FIGURE 3 ============ -->
+  <section class="group">
+    <div class="group-head">
+      <span class="fig-num mid">FIG 3</span>
+      <span class="group-title">비장 내 면역세포 활성화 과정</span>
+      <span class="group-tag">중대 · Tfh 혼동</span>
+    </div>
+    <ol class="refs">
+      <li class="ref">
+        <div class="ref-title">Follicular Helper CD4 T Cells (TFH)</div>
+        <div class="ref-cite">Crotty S. <i>Annual Review of Immunology</i>. 2011;29:621–663.</div>
+        <div class="ref-note">생식중심(GC) B세포 도움의 주체는 <b>Tfh (CXCR5⁺ PD-1⁺ Bcl6⁺ ICOS⁺ IL-21⁺)</b>이며 Th2가 아님. 학생 그림의 "Th2 → B cell help" 표기 오류의 핵심 근거.</div>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4223692/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov/articles/PMC4223692/</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">T Follicular Helper Cell Heterogeneity</div>
+        <div class="ref-cite"><i>Annual Review of Immunology</i>. doi:10.1146/annurev-immunol-090222-102834.</div>
+        <div class="ref-note">Tfh 분화·이질성 보강 자료. type-2 환경에서의 Tfh2 표현형 등 GC reaction에서의 helper 역할 정리.</div>
+        <a href="https://www.annualreviews.org/content/journals/10.1146/annurev-immunol-090222-102834" target="_blank" rel="noopener">annualreviews.org/.../annurev-immunol-090222-102834</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">T follicular helper cells differentiate from Th2 cells in response to helminth antigens</div>
+        <div class="ref-cite">Zaretsky AG et al. <i>Journal of Experimental Medicine</i>. 2009;206(5):991.</div>
+        <div class="ref-note">Th2와 Tfh의 관계(type-2 항원 맥락) 정리 — "Th2가 직접 GC help"가 아니라 Tfh로 분화함을 보강.</div>
+        <a href="https://rupress.org/jem/article/206/5/991/40533/T-follicular-helper-cells-differentiate-from-Th2" target="_blank" rel="noopener">rupress.org/jem/article/206/5/991/40533/</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Follicular B helper T cells</div>
+        <div class="ref-cite">Wikipedia (개요 참조용).</div>
+        <div class="ref-note">Tfh 마커·기능 요약 (보조 자료).</div>
+        <a href="https://en.wikipedia.org/wiki/Follicular_B_helper_T_cells" target="_blank" rel="noopener">en.wikipedia.org/wiki/Follicular_B_helper_T_cells</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Cells in the marginal zone of the spleen</div>
+        <div class="ref-cite">Kraal G. <i>International Review of Cytology</i> (PubMed 1555921).</div>
+        <div class="ref-note">Marginal zone macrophage·DC의 혈류성 항원 일차 포획 — 흐름도 앞부분의 정확성 검증 근거.</div>
+        <a href="https://pubmed.ncbi.nlm.nih.gov/1555921/?dopt=Abstract" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/1555921/</a>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ FIGURE 5 ============ -->
+  <section class="group">
+    <div class="group-head">
+      <span class="fig-num mid">FIG 5</span>
+      <span class="group-title">지방간 형성 메커니즘</span>
+      <span class="group-tag">중대 · 모델·명명</span>
+    </div>
+    <ol class="refs">
+      <li class="ref">
+        <div class="ref-title">A multisociety Delphi consensus statement on new fatty liver disease nomenclature</div>
+        <div class="ref-cite">Rinella ME, Lazarus JV, Ratziu V, et al. <i>Hepatology</i>. 2023;78(6):1966–1986. doi:10.1097/HEP.0000000000000520.</div>
+        <div class="ref-note">2023년 공식 명명 변경: <b>NAFLD → MASLD, NASH → MASH</b>. 보고서의 구 명칭 업데이트 근거.</div>
+        <a href="https://www.hcplive.com/view/from-nafld-to-masld-2023-new-liver-disease-nomenclature" target="_blank" rel="noopener">hcplive.com/view/from-nafld-to-masld-2023-...</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Changes in the global, regional, and national burdens of NAFLD from 1990 to 2019</div>
+        <div class="ref-cite"><i>Frontiers in Nutrition</i>. 2022. doi:10.3389/fnut.2022.1047129.</div>
+        <div class="ref-note">NAFLD 환자 중 약 <b>20–30%만 NASH로 진행</b> — 일방향 자동 진행 묘사가 부정확함을 보여주는 진행률 근거.</div>
+        <a href="https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2022.1047129/full" target="_blank" rel="noopener">frontiersin.org/.../fnut.2022.1047129/full</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Non-parenchymal cells: key targets for modulating chronic liver diseases</div>
+        <div class="ref-cite"><i>Frontiers in Immunology</i>. 2025;16:1576739.</div>
+        <div class="ref-note">Kupffer cell TLR4 활성화, M1 polarization, HSC 섬유화 등 메커니즘 정확성 검증 + NPC 비율(약 20%) 근거.</div>
+        <a href="https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2025.1576739/full" target="_blank" rel="noopener">frontiersin.org/.../fimmu.2025.1576739/full</a>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ FIGURE 4 ============ -->
+  <section class="group">
+    <div class="group-head">
+      <span class="fig-num low">FIG 4</span>
+      <span class="group-title">마우스 간소엽 구조</span>
+      <span class="group-tag">minor · 담즙 경로</span>
+    </div>
+    <ol class="refs">
+      <li class="ref">
+        <div class="ref-title">Hepatocyte — an overview</div>
+        <div class="ref-cite">ScienceDirect Topics (Veterinary Science).</div>
+        <div class="ref-note">Hepatocyte가 간 질량의 <b>약 70–80%</b> 차지 — 보고서 수치 정확성 검증 근거.</div>
+        <a href="https://www.sciencedirect.com/topics/veterinary-science-and-veterinary-medicine/hepatocyte" target="_blank" rel="noopener">sciencedirect.com/topics/.../hepatocyte</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Rodent models of partial hepatectomies</div>
+        <div class="ref-cite">Martins PNA et al. <i>Liver International</i>. 2008. doi:10.1111/j.1478-3231.2007.01628.x.</div>
+        <div class="ref-note">마우스 간엽(lobe) 구조 검증 근거.</div>
+        <a href="https://onlinelibrary.wiley.com/doi/10.1111/j.1478-3231.2007.01628.x" target="_blank" rel="noopener">onlinelibrary.wiley.com/doi/10.1111/j.1478-3231.2007.01628.x</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Inducing and characterizing liver regeneration in mice</div>
+        <div class="ref-cite"><i>PMC3886822</i>.</div>
+        <div class="ref-note">마우스 간 lobe 명명·구조 보조 자료.</div>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3886822/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov/articles/PMC3886822/</a>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ FIGURE 2 ============ -->
+  <section class="group">
+    <div class="group-head">
+      <span class="fig-num low">FIG 2</span>
+      <span class="group-title">실험동물 종류와 주요 용도</span>
+      <span class="group-tag">minor · 게놈 유사도</span>
+    </div>
+    <ol class="refs">
+      <li class="ref">
+        <div class="ref-title">Why Mouse Matters</div>
+        <div class="ref-cite">National Human Genome Research Institute (NHGRI).</div>
+        <div class="ref-note">"85% 유사"는 <b>단백질 코딩 영역 한정</b>이며 비코딩 영역은 50% 이하 — 보고서의 "유전체 ~85% 유사" 표현 정정 근거.</div>
+        <a href="https://www.genome.gov/10001345/importance-of-mouse-genome" target="_blank" rel="noopener">genome.gov/10001345/importance-of-mouse-genome</a>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ TEXT CLAIMS ============ -->
+  <section class="group">
+    <div class="group-head">
+      <span class="fig-num ok">TEXT</span>
+      <span class="group-title">본문 텍스트 클레임 검증</span>
+      <span class="group-tag">대체로 정확</span>
+    </div>
+    <ol class="refs">
+      <li class="ref">
+        <div class="ref-title">Intrauterine Position Effects on Anogenital Distance and Digit Ratio in Mice</div>
+        <div class="ref-cite">Hurd PL et al. <i>Archives of Sexual Behavior</i>. 2008. doi:10.1007/s10508-007-9259-z.</div>
+        <div class="ref-note">AGD 수컷이 암컷의 약 2배 — 보고서 클레임 검증 (정확).</div>
+        <a href="https://link.springer.com/article/10.1007/s10508-007-9259-z" target="_blank" rel="noopener">link.springer.com/article/10.1007/s10508-007-9259-z</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">The Anatomy of the Laboratory Mouse — Skeleton</div>
+        <div class="ref-cite">Cook MJ. Academic Press (MGI Mouse Genome Informatics cookbook).</div>
+        <div class="ref-note">갈비뼈 13쌍·흉추 13개 검증 (정확).</div>
+        <a href="https://www.informatics.jax.org/cookbook/chapters/skeleton.shtml" target="_blank" rel="noopener">informatics.jax.org/cookbook/chapters/skeleton.shtml</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Mouse splenocyte 면역세포 비율 (B/T cell %)</div>
+        <div class="ref-cite">ResearchGate Q&amp;A / Lewis SM et al. <i>PLOS ONE</i> 2019 (PMC6524955).</div>
+        <div class="ref-note">B ~50%, T ~25–35% — 보고서 수치 검증 (정확하나 strain·성별별 변동 큼).</div>
+        <a href="https://www.researchgate.net/post/What_are_the_percentages_of_Lymphocytes_B_cells_and_T_cells_in_murine_splenocytes" target="_blank" rel="noopener">researchgate.net/post/...murine_splenocytes</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Genetically Programmed Biases in Th1 and Th2 Immune Responses</div>
+        <div class="ref-cite"><i>PMC2408411</i>.</div>
+        <div class="ref-note">C57BL/6 Th1 / BALB/c Th2 편향 검증 (고전적 paradigm에서 정확).</div>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2408411/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov/articles/PMC2408411/</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">C57Bl/6 and BALB/c mice do not represent default Th1/Th2 strains in allergen-driven responses</div>
+        <div class="ref-cite">HayGlass et al. (ResearchGate).</div>
+        <div class="ref-note">Th1/Th2 dichotomy의 한계(allergen 맥락) — caveat 근거.</div>
+        <a href="https://www.researchgate.net/publication/239979522_C57Bl6_and_BALBc_mice_do_not_represent_default_Th1_and_Th2_strains_in_allergen-driven_immune_responses" target="_blank" rel="noopener">researchgate.net/publication/239979522</a>
+      </li>
+      <li class="ref">
+        <div class="ref-title">Genetic background determines susceptibility (BALB/c vs C57BL/6)</div>
+        <div class="ref-cite">ScienceDirect (S0014483505001855).</div>
+        <div class="ref-note">strain별 면역 편향 보조 근거.</div>
+        <a href="https://www.sciencedirect.com/science/article/abs/pii/S0014483505001855" target="_blank" rel="noopener">sciencedirect.com/science/article/abs/pii/S0014483505001855</a>
+      </li>
+    </ol>
+  </section>
+
+  <footer class="foot">
+    <strong>비고 ·</strong> 본 출처 목록은 Fig 오류 검증 보고서에서 인용·참조한 자료를 Figure별로 재정리한 것입니다.<br>
+    교재 단행본(Cook <i>The Anatomy of the Laboratory Mouse</i>, Treuting &amp; Dintzis <i>Comparative Anatomy and Histology</i>) 및 일부 SOP(NeuroMab UC Davis, McGill FEMR, UNC NADIA, Bio-protocol PMC8005872)는 본문에서 직접 인용되었으나 별도 URL이 확보된 항목만 링크로 포함했습니다.<br>
+    <strong>등급 ·</strong> 치명적(Fig 6) → 중대(Fig 3·5) → minor(Fig 2·4) → 본문 검증 순으로 정렬.
+  </footer>
+
+</div>
+</body>
+</html>
